@@ -3,7 +3,7 @@
 // Grain stays at display resolution and the type is always live HTML.
 const light=$('.light'), canvas=light.querySelector('canvas');
 const ctx=canvas.getContext('2d',{alpha:false}),motion=$('#motion');
-const bands=[[0,255,255,255],[.1,255,244,236],[.29,255,200,161],[.53,255,121,60],[.75,255,75,28],[1,246,47,12]];
+const bands=[[0,255,255,255],[.1,255,244,236],[.29,255,200,161],[.53,255,121,60],[.75,255,64,17],[1,248,39,5]];
 const palette=new Uint32Array(1025);
 const curve=new Float32Array(1025);
 for(let i=0;i<=1024;i++){
@@ -27,11 +27,11 @@ function addGrain(){
   img.data[i+3]=255;
  }
  surface.putImageData(img,0,0);
- light.style.setProperty('--grain','url('+tile.toDataURL('image/webp',.85)+')');
+ document.documentElement.style.setProperty('--grain','url('+tile.toDataURL('image/webp',.85)+')');
 }
 addGrain();
 let W,H,frame,rgba,haze,fade;
-let playing=!reduced.matches, visible=true, raf=0, last=null, seconds=0;
+let playing=!reduced.matches, visible=true, raf=0, last=null, seconds=8.95;
 let xTarget=0,yTarget=0,xMove=0,yMove=0;
 function resizeLight(){
  W=canvas.width=Math.max(1,Math.min(600,Math.round(light.clientWidth*.55)));
@@ -49,16 +49,16 @@ function resizeLight(){
 }
 function drawLight(time){
  const t=time*Math.PI*2/9.6;
- const crest=1.03-.165*Math.sin(t)+xMove*.1;
- const spread=.38+.055*Math.sin(t*2);
- const swell=.335+.11*Math.sin(t*2-.15);
+ const crest=1.02-.115*Math.sin(t)+xMove*.1;
+ const spread=.335+.04*Math.sin(t*2);
+ const swell=.33+.084*Math.sin(t*2-.15);
  for(let i=0;i<W;i++){
   const x=i/W;
   const k=Math.exp(-(((x-crest)/spread)**2));
-  const ripple=.078*Math.sin(x*6.8-t+.42)+.042*Math.sin(x*10-2*t);
-  const peak=.795-swell*k-ripple+yMove*(.05+.04*k);
+  const ripple=.091*Math.sin(x*6.8-t+.42)+.042*Math.sin(x*10-2*t);
+  const peak=.78-swell*k-ripple+yMove*(.05+.04*k);
   const top=256/(.073+.09*k+.039*(1-x)+.021*Math.sin(5*x-t));
-  const base=256/(.056+.215*k);
+  const base=256/(.056+.175*k);
   const strength=.74+.265*k+.065*Math.cos(6*x-2*t);
   for(let j=0;j<H;j++){
    const d=j/H-peak;
@@ -91,7 +91,7 @@ function updateButton(){
  const en=document.documentElement.lang==='en';
  const label=playing?(en?'Pause background animation':'暂停背景动画'):(en?'Play background animation':'播放背景动画');
  motion.setAttribute('aria-label',label);
- motion.title=label;
+ motion.title=label;document.body.classList.toggle('paused',!playing);
  motion.classList.toggle('still',!playing);
 }
 window.refreshMotion=updateButton;motion.onclick=()=>{playing=!playing;updateButton();sync()};
